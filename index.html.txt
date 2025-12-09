@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>亮晶晶的圣诞树</title>
+    <style>
+        body {
+            background-color: #0f172a; /* 深夜蓝背景 */
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: sans-serif;
+        }
+
+        /* 圣诞树容器 */
+        .tree-container {
+            position: relative;
+            width: 300px;
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 10;
+        }
+
+        /* 星星 */
+        .star {
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-bottom: 40px solid #ffd700;
+            position: relative;
+            margin-bottom: -15px;
+            filter: drop-shadow(0 0 15px #ffd700); /* 发光效果 */
+            animation: star-pulse 1.5s infinite alternate;
+            z-index: 20;
+        }
+        .star:after {
+            content: '';
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 40px solid #ffd700;
+            position: absolute;
+            top: 13px;
+            left: -20px;
+        }
+
+        /* 树叶层级 */
+        .tree-layer {
+            width: 0;
+            height: 0;
+            border-left: solid transparent;
+            border-right: solid transparent;
+            border-bottom: solid #145c28; /* 树的绿色 */
+            position: relative;
+            display: flex;
+            justify-content: center;
+            filter: drop-shadow(0 5px 5px rgba(0,0,0,0.3));
+        }
+
+        .layer-top {
+            border-left-width: 60px;
+            border-right-width: 60px;
+            border-bottom-width: 80px;
+            z-index: 3;
+        }
+        .layer-middle {
+            border-left-width: 90px;
+            border-right-width: 90px;
+            border-bottom-width: 110px;
+            margin-top: -30px;
+            z-index: 2;
+        }
+        .layer-bottom {
+            border-left-width: 120px;
+            border-right-width: 120px;
+            border-bottom-width: 140px;
+            margin-top: -40px;
+            z-index: 1;
+        }
+
+        /* 树干 */
+        .trunk {
+            width: 40px;
+            height: 60px;
+            background: linear-gradient(to right, #3e2723, #5d4037);
+            margin-top: -10px;
+            border-radius: 0 0 5px 5px;
+        }
+
+        /* 装饰彩灯/球 */
+        .bulb {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            z-index: 5;
+            box-shadow: 1px 1px 5px rgba(0,0,0,0.5);
+        }
+
+        /* 动画定义 */
+        @keyframes star-pulse {
+            0% { transform: scale(1); filter: drop-shadow(0 0 10px #ffd700); }
+            100% { transform: scale(1.1); filter: drop-shadow(0 0 25px #ffeb3b); }
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 10px currentColor; }
+            50% { opacity: 0.5; transform: scale(0.8); box-shadow: 0 0 2px currentColor; }
+        }
+
+        /* 雪花 */
+        .snow {
+            position: absolute;
+            top: -10px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.8;
+            pointer-events: none;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(110vh); }
+        }
+
+        .text {
+            color: #fff;
+            margin-top: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 0 0 10px #ff0000;
+            letter-spacing: 2px;
+            position: absolute;
+            bottom: 50px;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="tree-container">
+        <div class="star"></div>
+        <div class="tree-layer layer-top" id="layer1"></div>
+        <div class="tree-layer layer-middle" id="layer2"></div>
+        <div class="tree-layer layer-bottom" id="layer3"></div>
+        <div class="trunk"></div>
+    </div>
+
+    <div class="text">MERRY CHRISTMAS</div>
+
+    <script>
+        // 生成装饰品和彩灯的函数
+        function addDecorations(layerId, count, spreadX, spreadY) {
+            const layer = document.getElementById(layerId);
+            const colors = ['#ff0000', '#ffd700', '#00ffff', '#ff69b4', '#ffffff'];
+            
+            for (let i = 0; i < count; i++) {
+                const bulb = document.createElement('div');
+                bulb.classList.add('bulb');
+                
+                // 随机位置（基于三角形的大致范围）
+                // 简单的算法：越往下越宽
+                const yPos = Math.random() * spreadY + 20; 
+                // x轴偏移，模拟三角形形状
+                const xLimit = (yPos / spreadY) * spreadX; 
+                const xPos = (Math.random() * xLimit * 2) - xLimit;
+
+                bulb.style.top = `${yPos}px`;
+                bulb.style.left = `calc(50% + ${xPos}px - 6px)`; // 居中修正
+
+                // 随机颜色
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                bulb.style.backgroundColor = color;
+                bulb.style.color = color; // 用于box-shadow的currentColor
+
+                // 随机闪烁动画
+                const duration = Math.random() * 1 + 0.5; // 0.5s - 1.5s
+                const delay = Math.random() * 2;
+                bulb.style.animation = `blink ${duration}s infinite alternate ${delay}s`;
+
+                layer.appendChild(bulb);
+            }
+        }
+
+        // 给每层树加装饰
+        // 参数：层ID, 数量, X轴扩散范围(大概), Y轴高度
+        addDecorations('layer1', 6, 30, 50);
+        addDecorations('layer2', 10, 50, 70);
+        addDecorations('layer3', 14, 70, 90);
+
+        // 生成雪花
+        function createSnow() {
+            const snow = document.createElement('div');
+            snow.classList.add('snow');
+            snow.style.left = Math.random() * 100 + 'vw';
+            snow.style.width = Math.random() * 5 + 3 + 'px';
+            snow.style.height = snow.style.width;
+            snow.style.animationDuration = Math.random() * 3 + 2 + 's'; // 2-5秒落下
+            
+            document.body.appendChild(snow);
+
+            // 动画结束后删除元素，防止页面卡顿
+            setTimeout(() => {
+                snow.remove();
+            }, 5000);
+        }
+
+        setInterval(createSnow, 100);
+    </script>
+</body>
+</html>
